@@ -169,15 +169,23 @@ const gradeBanks={
       ['What does “allegro” indicate in a musical score?',['Very slow','Fast and lively','Very soft','Gradually louder'],1,'Allegro is a tempo marking meaning fast and lively.']]
   }
 };
+function gradeTier(grade){
+  if(grade==='Kindergarten'||grade==='Grade 1'||grade==='Grade 2')return 'early';
+  const match=String(grade).match(/^Grade (\\d+)$/);
+  const number=match?Number(match[1]):0;
+  if(number>=3&&number<=5)return 'elementary';
+  if(number>=9&&number<=12)return 'advanced';
+  return 'middle';
+}
 function questionsForGrade(subject,grade){
-  if(grade==='Kindergarten'||grade==='Grade 1'||grade==='Grade 2')return gradeBanks.early[subject];
-  if(grade==='Grade 3'||grade==='Grade 4'||grade==='Grade 5')return gradeBanks.elementary[subject];
-  if(grade==='Grade 9'||grade==='Grade 10'||grade==='Grade 11'||grade==='Grade 12')return gradeBanks.advanced[subject];
-  return bank[subject];
+  const tier=gradeTier(grade);
+  const selected=tier==='middle'?bank[subject]:gradeBanks[tier][subject];
+  if(!selected||!selected.length)throw new Error('No questions found for '+grade+' '+subject);
+  return selected;
 }
 let coins=0,xp=0,streak=0,current=[],index=0,locked=false,selectedGrade='';
 function update(){document.getElementById('coins').textContent=coins;document.getElementById('xp').textContent=xp;document.getElementById('streak').textContent=streak}
-function startSubject(s){selectedGrade=document.getElementById('gradeSelect').value;if(!selectedGrade){document.getElementById('gradeFeedback').textContent='👆 Choose your grade before picking a subject!';return}document.getElementById('gradeFeedback').textContent='';current=questionsForGrade(s,selectedGrade);index=0;document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');document.getElementById('subjectTitle').textContent=s;document.getElementById('quizGrade').textContent='🎓 '+selectedGrade;showQuestion()}
+function startSubject(s){selectedGrade=document.getElementById('gradeSelect').value.trim();if(!selectedGrade){document.getElementById('gradeFeedback').textContent='👆 Choose your grade before picking a subject!';return}document.getElementById('gradeFeedback').textContent='';current=questionsForGrade(s,selectedGrade);index=0;document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');document.getElementById('subjectTitle').textContent=s;document.getElementById('quizGrade').textContent='🎓 '+selectedGrade+' • '+gradeTier(selectedGrade).toUpperCase()+' LEVEL';showQuestion()}
 function showQuestion(){locked=false;let q=current[index];document.getElementById('progress').textContent=`QUESTION ${index+1} OF ${current.length}`;document.getElementById('question').textContent=q[0];let a=document.getElementById('answers');a.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(i);a.appendChild(b)});document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';document.getElementById('next').classList.add('hidden')}
 function choose(i){if(locked)return;locked=true;let q=current[index],fb=document.getElementById('feedback');[...document.querySelectorAll('.answer')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#a6ff5b';if(j===i&&i!==q[2])b.style.borderColor='#ff8585'});if(i===q[2]){coins+=10;xp+=10;streak++;fb.textContent='✅ Correct! +10 coins and +10 XP. '+q[3];fb.classList.add('good')}else{streak=0;fb.textContent='❌ Not quite. '+q[3];fb.classList.add('bad')}update();document.getElementById('next').textContent=index===current.length-1?'Finish round →':'Next question →';document.getElementById('next').classList.remove('hidden')}
 function nextQuestion(){index++;if(index>=current.length){goHome();document.getElementById('arcadeFeedback').textContent='🎉 Round complete! Choose another subject and keep earning XP.'}else showQuestion()}
