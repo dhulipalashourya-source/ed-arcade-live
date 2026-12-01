@@ -87,10 +87,97 @@ const bank={
 ['How many notes are in a standard major scale?',['5','6','7','8'],2,'A major scale has seven different notes before repeating at the octave.'],
 ['Which are primary colors in traditional painting?',['Red, yellow, blue','Green, orange, purple','Pink, teal, brown','Black, white, gray'],0,'Traditional paint mixing often starts with red, yellow, and blue.'],
 ['What does tempo describe in music?',['Loudness','Speed','Pitch','Instrument'],1,'Tempo is the speed of the music.']]
+
 };
+const gradeBanks={
+  early:{
+    'Math':[
+      ['How many sides does a triangle have?',['2','3','4','5'],1,'A triangle has 3 sides.'],
+      ['What is 2 + 3?',['4','5','6','7'],1,'2 plus 3 equals 5.'],
+      ['Which number is bigger?',['4','7','2','1'],1,'7 is greater than 4, 2, and 1.']],
+    'Science':[
+      ['Which part of a plant takes in water?',['Roots','Flower','Fruit','Leaf'],0,'Roots take in water from the soil.'],
+      ['Which animal says “moo”?',['Dog','Cow','Cat','Duck'],1,'A cow says moo.'],
+      ['What do people use to see?',['Ears','Nose','Eyes','Hands'],2,'We use our eyes to see.']],
+    'English':[
+      ['Which letter does “apple” start with?',['B','A','T','S'],1,'Apple starts with the letter A.'],
+      ['Which word rhymes with cat?',['Sun','Hat','Dog','Cup'],1,'Cat and hat rhyme.'],
+      ['Which word names an animal?',['Jump','Blue','Rabbit','Happy'],2,'Rabbit is the name of an animal.']],
+    'Social Studies':[
+      ['Who helps put out fires?',['Firefighter','Baker','Artist','Pilot'],0,'Firefighters help put out fires.'],
+      ['What do we call the place where you live with your family?',['School','Home','Store','Park'],1,'Home is where you live.'],
+      ['Which is a way to help your community?',['Littering','Being unkind','Helping a neighbor','Breaking things'],2,'Helping neighbors makes a community stronger.']],
+    'Computer Science':[
+      ['Which device can you use to type?',['Keyboard','Spoon','Pillow','Ball'],0,'A keyboard lets you type letters and numbers.'],
+      ['What do you click to choose something on a screen?',['Mouse','Book','Cup','Shoe'],0,'A computer mouse can point and click.'],
+      ['Which one is a computer?',['Laptop','Bicycle','Banana','Chair'],0,'A laptop is a type of computer.']],
+    'Arts & Music':[
+      ['Which tool can you use to paint?',['Paintbrush','Fork','Ruler','Shoe'],0,'A paintbrush helps spread paint.'],
+      ['Which instrument has black and white keys?',['Drum','Piano','Flute','Guitar'],1,'A piano has black and white keys.'],
+      ['What color do red and yellow make when mixed as paint?',['Green','Purple','Orange','Blue'],2,'Red and yellow make orange.']]
+  },
+  elementary:{
+    'Math':[
+      ['What is 36 ÷ 4?',['8','9','10','12'],1,'4 × 9 = 36.'],
+      ['What is 3/4 of 20?',['5','10','15','18'],2,'20 divided into 4 parts is 5; 3 parts make 15.'],
+      ['A rectangle is 6 cm long and 4 cm wide. What is its area?',['10 cm²','20 cm²','24 cm²','28 cm²'],2,'Area is length × width: 6 × 4 = 24 cm².']],
+    'Science':[
+      ['What force pulls objects toward Earth?',['Magnetism','Gravity','Friction','Light'],1,'Gravity pulls objects toward Earth.'],
+      ['Which state of matter has a fixed shape?',['Solid','Liquid','Gas','Steam'],0,'A solid keeps its own shape.'],
+      ['What do plants need from the Sun to make food?',['Sound','Light energy','Sand','Wind'],1,'Plants use light energy for photosynthesis.']],
+    'English':[
+      ['Which sentence uses the past tense?',['I walk home.','I will walk home.','I walked home.','I am walking home.'],2,'“Walked” is the past-tense form.'],
+      ['What is a synonym for “enormous”?',['Tiny','Huge','Quiet','Narrow'],1,'Enormous means very large.'],
+      ['Which word is an adjective in “The bright star shines”?',['The','bright','star','shines'],1,'Bright describes the star, so it is an adjective.']],
+    'Social Studies':[
+      ['What is the capital of the United States?',['New York City','Washington, D.C.','Boston','Chicago'],1,'Washington, D.C. is the U.S. capital.'],
+      ['What does a compass rose show on a map?',['Directions','Population','Temperature','Distance only'],0,'A compass rose shows directions such as north and south.'],
+      ['Why do communities have laws?',['To keep people safe and organized','To change the weather','To stop learning','To make maps'],0,'Laws help protect people and organize communities.']],
+    'Computer Science':[
+      ['What is an algorithm?',['A step-by-step set of instructions','A computer screen','A type of battery','A web address'],0,'An algorithm is a sequence of steps to solve a problem.'],
+      ['Which value is true in binary logic?',['Maybe','True','Later','Unknown'],1,'Boolean logic uses true and false values.'],
+      ['What does a loop do in a program?',['Repeats instructions','Deletes the computer','Prints only pictures','Turns off the screen'],0,'A loop repeats a set of instructions.']],
+    'Arts & Music':[
+      ['Which word means how loud or soft music is?',['Tempo','Dynamics','Melody','Rhythm'],1,'Dynamics describe loudness and softness.'],
+      ['What is a sculpture?',['A three-dimensional artwork','A song lyric','A dance step','A type of paint'],0,'A sculpture is an artwork with height, width, and depth.'],
+      ['How many beats does a whole note commonly receive in 4/4 time?',['1','2','3','4'],3,'A whole note lasts four quarter-note beats in 4/4 time.']]
+  },
+  advanced:{
+    'Math':[
+      ['Solve: 3(2x − 4) = 18. What is x?',['3','4','5','6'],2,'6x − 12 = 18, so 6x = 30 and x = 5.'],
+      ['What is the derivative of x²?',['x','2x','2','x³'],1,'Using the power rule, the derivative of x² is 2x.'],
+      ['What is the probability of rolling a sum of 7 with two fair six-sided dice?',['1/12','1/6','1/4','1/3'],1,'Six of the 36 equally likely outcomes sum to 7, so the probability is 1/6.']],
+    'Science':[
+      ['Which organelle is the main site of cellular respiration?',['Ribosome','Mitochondrion','Nucleus','Golgi apparatus'],1,'Mitochondria convert energy from food into ATP.'],
+      ['What is the approximate pH of a neutral solution at 25°C?',['0','5','7','14'],2,'At 25°C, a neutral aqueous solution has a pH of about 7.'],
+      ['Which law states that energy cannot be created or destroyed?',['Newton’s first law','Conservation of energy','Ohm’s law','Boyle’s law'],1,'The law of conservation of energy says energy changes form but is not created or destroyed.']],
+    'English':[
+      ['Which literary device gives human traits to something nonhuman?',['Hyperbole','Personification','Alliteration','Irony'],1,'Personification gives human qualities to nonhuman things.'],
+      ['What is the main purpose of a thesis statement in an argumentative essay?',['List every source','State the central claim','Introduce a character','Repeat the conclusion'],1,'A thesis statement presents the essay’s central argument.'],
+      ['Which sentence uses the subjunctive mood?',['She is here.','If I were taller, I could reach it.','I was tall yesterday.','They are tall.'],1,'“If I were” is a common subjunctive construction for a hypothetical situation.']],
+    'Social Studies':[
+      ['Which document begins with “We the People”?',['Declaration of Independence','U.S. Constitution','Federalist No. 10','Emancipation Proclamation'],1,'“We the People” begins the Preamble to the U.S. Constitution.'],
+      ['What is the primary role of judicial review in the United States?',['Create laws','Decide whether laws or actions follow the Constitution','Collect taxes','Elect the president'],1,'Judicial review allows courts to assess constitutionality.'],
+      ['Which economic term describes a general rise in prices over time?',['Deflation','Inflation','Recession','Surplus'],1,'Inflation is a sustained increase in the general price level.']],
+    'Computer Science':[
+      ['What is the time complexity of binary search on a sorted array?',['O(1)','O(log n)','O(n)','O(n²)'],1,'Binary search halves the remaining search space each step.'],
+      ['Which data structure follows last-in, first-out order?',['Queue','Stack','Tree','Graph'],1,'A stack removes the most recently added item first.'],
+      ['What does HTTPS add to HTTP?',['Image compression','Encrypted transport using TLS','Faster typing','A larger screen'],1,'HTTPS protects data in transit using TLS encryption.']],
+    'Arts & Music':[
+      ['In tonal harmony, what is a dominant seventh chord built on in C major?',['C–E–G–B','G–B–D–F','F–A–C–E','D–F–A–C'],1,'The dominant seventh in C is G7: G, B, D, and F.'],
+      ['Which art movement is strongly associated with fragmented forms and multiple viewpoints?',['Impressionism','Cubism','Baroque','Neoclassicism'],1,'Cubist artists explored forms from multiple viewpoints.'],
+      ['What does “allegro” indicate in a musical score?',['Very slow','Fast and lively','Very soft','Gradually louder'],1,'Allegro is a tempo marking meaning fast and lively.']]
+  }
+};
+function questionsForGrade(subject,grade){
+  if(grade==='Kindergarten'||grade==='Grade 1'||grade==='Grade 2')return gradeBanks.early[subject];
+  if(grade==='Grade 3'||grade==='Grade 4'||grade==='Grade 5')return gradeBanks.elementary[subject];
+  if(grade==='Grade 9'||grade==='Grade 10'||grade==='Grade 11'||grade==='Grade 12')return gradeBanks.advanced[subject];
+  return bank[subject];
+}
 let coins=0,xp=0,streak=0,current=[],index=0,locked=false,selectedGrade='';
 function update(){document.getElementById('coins').textContent=coins;document.getElementById('xp').textContent=xp;document.getElementById('streak').textContent=streak}
-function startSubject(s){selectedGrade=document.getElementById('gradeSelect').value;if(!selectedGrade){document.getElementById('gradeFeedback').textContent='👆 Choose your grade before picking a subject!';return}document.getElementById('gradeFeedback').textContent='';current=bank[s];index=0;document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');document.getElementById('subjectTitle').textContent=s;document.getElementById('quizGrade').textContent='🎓 '+selectedGrade;showQuestion()}
+function startSubject(s){selectedGrade=document.getElementById('gradeSelect').value;if(!selectedGrade){document.getElementById('gradeFeedback').textContent='👆 Choose your grade before picking a subject!';return}document.getElementById('gradeFeedback').textContent='';current=questionsForGrade(s,selectedGrade);index=0;document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');document.getElementById('subjectTitle').textContent=s;document.getElementById('quizGrade').textContent='🎓 '+selectedGrade;showQuestion()}
 function showQuestion(){locked=false;let q=current[index];document.getElementById('progress').textContent=`QUESTION ${index+1} OF ${current.length}`;document.getElementById('question').textContent=q[0];let a=document.getElementById('answers');a.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(i);a.appendChild(b)});document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';document.getElementById('next').classList.add('hidden')}
 function choose(i){if(locked)return;locked=true;let q=current[index],fb=document.getElementById('feedback');[...document.querySelectorAll('.answer')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#a6ff5b';if(j===i&&i!==q[2])b.style.borderColor='#ff8585'});if(i===q[2]){coins+=10;xp+=10;streak++;fb.textContent='✅ Correct! +10 coins and +10 XP. '+q[3];fb.classList.add('good')}else{streak=0;fb.textContent='❌ Not quite. '+q[3];fb.classList.add('bad')}update();document.getElementById('next').textContent=index===current.length-1?'Finish round →':'Next question →';document.getElementById('next').classList.remove('hidden')}
 function nextQuestion(){index++;if(index>=current.length){goHome();document.getElementById('arcadeFeedback').textContent='🎉 Round complete! Choose another subject and keep earning XP.'}else showQuestion()}
