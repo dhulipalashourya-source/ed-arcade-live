@@ -45,6 +45,14 @@ footer{text-align:center;color:#8793c8;font-size:.85rem;margin-top:28px}
 <header><h1>ED <span>ARCADE</span> LIVE</h1><div class="tag">THE LIVE LEARNING GAME</div></header>
 <main class="wrap">
 <div class="stats"><div class="pill">🪙 Coins: <b id="coins">0</b></div><div class="pill">⭐ XP: <b id="xp">0</b></div><div class="pill">🔥 Streak: <b id="streak">0</b></div></div>
+<section class="card brain-boss" aria-label="Starter Award achievement">
+  <h2>🌟 Starter Award</h2>
+  <div id="starterAwardStatus" class="brain-boss-status" aria-live="polite">0 / 10 correct answers</div>
+  <div class="brain-boss-progress" role="progressbar" aria-label="Starter Award progress" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="starterAwardBar">
+    <div class="brain-boss-fill" id="starterAwardFill"></div>
+  </div>
+  <div class="brain-boss-status">Answer 10 questions correctly to earn this award!</div>
+</section>
 <section class="card brain-boss" aria-label="Brain Boss achievement">
   <h2>🧠 Brain Boss</h2>
   <div id="brainBossStatus" class="brain-boss-status" aria-live="polite">0 / 100 correct answers</div>
@@ -225,8 +233,25 @@ function update(){
  document.getElementById('coins').textContent=coins;
  document.getElementById('xp').textContent=xp;
  document.getElementById('streak').textContent=streak;
+ renderStarterAward();
  renderBrainBoss();
  if(typeof window.savePlayerProgress==='function')window.savePlayerProgress();
+}
+function renderStarterAward(){
+ const count=Math.min(10,correctAnswers);
+ const status=document.getElementById('starterAwardStatus');
+ const fill=document.getElementById('starterAwardFill');
+ const bar=document.getElementById('starterAwardBar');
+ if(!status||!fill||!bar)return;
+ bar.setAttribute('aria-valuenow',String(count));
+ fill.style.width=(count*10)+'%';
+ if(correctAnswers>=10){
+   status.textContent='🌟 STARTER AWARD EARNED! 10+ correct answers!';
+   status.classList.add('brain-boss-unlocked');
+ }else{
+   status.textContent=correctAnswers+' / 10 correct answers';
+   status.classList.remove('brain-boss-unlocked');
+ }
 }
 function renderBrainBoss(){
  const count=Math.min(100,correctAnswers);
