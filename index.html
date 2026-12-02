@@ -207,7 +207,19 @@ function questionsForGrade(subject,grade){
   return selected;
 }
 let coins=0,xp=0,streak=0,current=[],index=0,locked=false,selectedGrade='';
-function update(){document.getElementById('coins').textContent=coins;document.getElementById('xp').textContent=xp;document.getElementById('streak').textContent=streak}
+function update(){
+ document.getElementById('coins').textContent=coins;
+ document.getElementById('xp').textContent=xp;
+ document.getElementById('streak').textContent=streak;
+ if(typeof window.savePlayerProgress==='function')window.savePlayerProgress();
+}
+window.getArcadeProgress=()=>({coins,xp,streak});
+window.setArcadeProgress=(p)=>{
+ coins=Number.isSafeInteger(p.coins)&&p.coins>=0?p.coins:0;
+ xp=Number.isSafeInteger(p.xp)&&p.xp>=0?p.xp:0;
+ streak=Number.isSafeInteger(p.streak)&&p.streak>=0?p.streak:0;
+ update();
+};
 function startSubject(s){selectedGrade=document.getElementById('gradeSelect').value.trim();if(!selectedGrade){document.getElementById('gradeFeedback').textContent='👆 Choose your grade before picking a subject!';return}document.getElementById('gradeFeedback').textContent='';current=questionsForGrade(s,selectedGrade);index=0;document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');document.getElementById('subjectTitle').textContent=s;document.getElementById('quizGrade').textContent='🎓 '+selectedGrade+' • '+gradeTier(selectedGrade).toUpperCase()+' LEVEL';showQuestion()}
 function showQuestion(){locked=false;let q=current[index];document.getElementById('progress').textContent=`QUESTION ${index+1} OF ${current.length}`;document.getElementById('question').textContent=q[0];let a=document.getElementById('answers');a.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(i);a.appendChild(b)});document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';document.getElementById('next').classList.add('hidden')}
 function choose(i){if(locked)return;locked=true;let q=current[index],fb=document.getElementById('feedback');[...document.querySelectorAll('.answer')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#a6ff5b';if(j===i&&i!==q[2])b.style.borderColor='#ff8585'});if(i===q[2]){coins+=10;xp+=10;streak++;fb.textContent='✅ Correct! +10 coins and +10 XP. '+q[3];fb.classList.add('good')}else{streak=0;fb.textContent='❌ Not quite. '+q[3];fb.classList.add('bad')}update();document.getElementById('next').textContent=index===current.length-1?'Finish round →':'Next question →';document.getElementById('next').classList.remove('hidden')}
@@ -253,6 +265,13 @@ import {
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyA5nCGyO-vk08KPyvkdNLV-u5pQpN2Rbco",
@@ -265,6 +284,7 @@ const firebaseConfig = {
 
 const firebaseApp = initializeApp(firebaseConfig);
 const auth = getAuth(firebaseApp);
+const db = getFirestore(firebaseApp);
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: "select_account" });
 
@@ -307,16 +327,86 @@ signOutButton.addEventListener("click", async () => {
   }
 });
 
-onAuthStateChanged(auth, (user) => {
+let activePlayerUid = null;
+let profileReady = false;
+let progressSaveTimer = null;
+
+async function savePlayerProgressNow() {
+  if (!profileReady || !auth.currentUser || auth.currentUser.uid !== activePlayerUid) return;
+  const progress = window.getArcadeProgress();
+  try {
+    await setDoc(doc(db, "players", activePlayerUid), {
+      coins: Math.max(0, Math.floor(progress.coins)),
+      xp: Math.max(0, Math.floor(progress.xp)),
+      streak: Math.max(0, Math.floor(progress.streak)),
+      updatedAt: serverTimestamp()
+    }, { merge: true });
+    authMessage.textContent = "✅ Progress saved to your Google account!";
+  } catch (error) {
+    console.error("Progress save error:", error);
+    authMessage.textContent = "⚠️ Progress couldn't save. Ask your adult helper to check Firestore setup and security rules.";
+  }
+}
+
+function queuePlayerProgressSave() {
+  if (!profileReady) return;
+  authMessage.textContent = "Saving progress...";
+  if (progressSaveTimer) clearTimeout(progressSaveTimer);
+  progressSaveTimer = setTimeout(savePlayerProgressNow, 500);
+}
+
+onAuthStateChanged(auth, async (user) => {
+  if (progressSaveTimer) clearTimeout(progressSaveTimer);
+  progressSaveTimer = null;
+  profileReady = false;
+  window.savePlayerProgress = null;
+
   if (user) {
+    activePlayerUid = user.uid;
     signedOutView.classList.add("hidden");
     signedInView.classList.remove("hidden");
     playerName.textContent = user.displayName || "player";
-    authMessage.textContent = "You're signed in. Quiz coins and progress are not saved to your account yet.";
+    authMessage.textContent = "Loading your saved progress...";
+
+    try {
+      const playerRef = doc(db, "players", user.uid);
+      const playerSnapshot = await getDoc(playerRef);
+
+      if (playerSnapshot.exists()) {
+        const saved = playerSnapshot.data();
+        window.setArcadeProgress({
+          coins: saved.coins,
+          xp: saved.xp,
+          streak: saved.streak
+        });
+      } else {
+        const startingProgress = window.getArcadeProgress();
+        await setDoc(playerRef, {
+          coins: Math.max(0, Math.floor(startingProgress.coins)),
+          xp: Math.max(0, Math.floor(startingProgress.xp)),
+          streak: Math.max(0, Math.floor(startingProgress.streak)),
+          updatedAt: serverTimestamp()
+        });
+      }
+
+      profileReady = true;
+      window.savePlayerProgress = queuePlayerProgressSave;
+      authMessage.textContent = "✅ Your progress is linked to this Google account and saves automatically!";
+    } catch (error) {
+      console.error("Progress load error:", error);
+      activePlayerUid = user.uid;
+      authMessage.textContent = "⚠️ Google sign-in worked, but saved progress is not ready yet. Ask your adult helper to finish Firestore setup.";
+    }
   } else {
+    const hadSignedInPlayer = activePlayerUid !== null;
+    activePlayerUid = null;
     signedOutView.classList.remove("hidden");
     signedInView.classList.add("hidden");
     playerName.textContent = "player";
+    if (hadSignedInPlayer) {
+      window.setArcadeProgress({ coins: 0, xp: 0, streak: 0 });
+      authMessage.textContent = "Signed out. Sign in again to load that Google account's saved progress.";
+    }
   }
 });
 </script>
