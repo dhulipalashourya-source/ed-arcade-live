@@ -37,7 +37,7 @@ footer{text-align:center;color:#8793c8;font-size:.85rem;margin-top:28px}
 <div class="card grade-picker"><label for="gradeSelect"><strong>🎓 First, choose your grade</strong></label><select id="gradeSelect" aria-label="Choose your grade"><option value="">Select your grade...</option><option>Kindergarten</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select><p class="grade-hint">Your selected grade will appear with your subject.</p><div class="feedback" id="gradeFeedback" aria-live="polite"></div></div>
 <h2>Choose your subject</h2>
 <div class="subjects">
-<button class="subject" onclick="startSubject('Math')"><span class="emoji">🔢</span><strong>Math</strong><small>Numbers, fractions & hex</small></button>
+<button class="subject" onclick="startSubject('Math')"><span class="emoji">🔢</span><strong>Math</strong><small>Numbers, fractions & decimals</small></button>
 <button class="subject" onclick="startSubject('Science')"><span class="emoji">🔬</span><strong>Science</strong><small>Space, biology & more</small></button>
 <button class="subject" onclick="startSubject('English')"><span class="emoji">📚</span><strong>English</strong><small>Grammar & vocabulary</small></button>
 <button class="subject" onclick="startSubject('Social Studies')"><span class="emoji">🌎</span><strong>Social Studies</strong><small>History & geography</small></button>
@@ -68,7 +68,7 @@ const bank={
 'Math':[
 ['What is 7 × 8?',['54','56','64','48'],1,'7 groups of 8 make 56.'],
 ['What is 1/2 written as a decimal?',['0.2','0.25','0.5','1.2'],2,'One half is 0.5.'],
-['In hexadecimal, what is A + 5?',['14','F','15','E'],1,'A is 10 in decimal; 10 + 5 = 15, which is F in hex.'],
+
 ['What is 144 ÷ 12?',['10','11','12','14'],2,'12 × 12 = 144.']],
 'Science':[
 ['Which planet is known as the Red Planet?',['Venus','Mars','Jupiter','Mercury'],1,'Iron-rich dust gives Mars its reddish look.'],
@@ -85,7 +85,8 @@ const bank={
 'Computer Science':[
 ['What does CPU stand for?',['Central Processing Unit','Computer Power Utility','Core Program Upload','Central Pixel Unit'],0,'CPU stands for Central Processing Unit.'],
 ['Which is a programming language?',['HTML only','Python','Wi-Fi','USB'],1,'Python is a widely used programming language.'],
-['What is binary made from?',['0 and 1','1 and 2','A to F','2 and 3'],0,'Binary uses just two digits: 0 and 1.']],
+['What is binary made from?',['0 and 1','1 and 2','A to F','2 and 3'],0,'Binary uses just two digits: 0 and 1.'],
+['In hexadecimal (base 16), what is A + 5?',['14','F','15','E'],1,'A represents 10, and 10 + 5 = 15, which is F in hexadecimal.']],
 'Arts & Music':[
 ['How many notes are in a standard major scale?',['5','6','7','8'],2,'A major scale has seven different notes before repeating at the octave.'],
 ['Which are primary colors in traditional painting?',['Red, yellow, blue','Green, orange, purple','Pink, teal, brown','Black, white, gray'],0,'Traditional paint mixing often starts with red, yellow, and blue.'],
