@@ -228,7 +228,7 @@ function questionsForGrade(subject,grade){
   if(!selected||!selected.length)throw new Error('No questions found for '+grade+' '+subject);
   return selected;
 }
-let coins=0,xp=0,streak=0,correctAnswers=0,current=[],index=0,locked=false,selectedGrade='';
+let coins=0,xp=0,streak=0,correctAnswers=0,starterAwardClaimed=false,brainBossAwardClaimed=false,current=[],index=0,locked=false,selectedGrade='';
 function update(){
  document.getElementById('coins').textContent=coins;
  document.getElementById('xp').textContent=xp;
@@ -236,6 +236,20 @@ function update(){
  renderStarterAward();
  renderBrainBoss();
  if(typeof window.savePlayerProgress==='function')window.savePlayerProgress();
+}
+function awardAchievementRewards(){
+ const rewards=[];
+ if(correctAnswers>=10&&!starterAwardClaimed){
+   coins+=25;
+   starterAwardClaimed=true;
+   rewards.push('🌟 Starter Award unlocked: +25 bonus coins!');
+ }
+ if(correctAnswers>=100&&!brainBossAwardClaimed){
+   coins+=100;
+   brainBossAwardClaimed=true;
+   rewards.push('🧠 Brain Boss unlocked: +100 bonus coins!');
+ }
+ return rewards;
 }
 function renderStarterAward(){
  const count=Math.min(10,correctAnswers);
@@ -246,7 +260,7 @@ function renderStarterAward(){
  bar.setAttribute('aria-valuenow',String(count));
  fill.style.width=(count*10)+'%';
  if(correctAnswers>=10){
-   status.textContent='🌟 STARTER AWARD EARNED! 10+ correct answers!';
+   status.textContent='🌟 STARTER AWARD EARNED! +25 COINS REWARDED!';
    status.classList.add('brain-boss-unlocked');
  }else{
    status.textContent=correctAnswers+' / 10 correct answers';
@@ -262,24 +276,27 @@ function renderBrainBoss(){
  bar.setAttribute('aria-valuenow',String(count));
  fill.style.width=count+'%';
  if(correctAnswers>=100){
-   status.textContent='🏆 BRAIN BOSS UNLOCKED! 100+ correct answers!';
+   status.textContent='🏆 BRAIN BOSS UNLOCKED! +100 COINS REWARDED!';
    status.classList.add('brain-boss-unlocked');
  }else{
    status.textContent=correctAnswers+' / 100 correct answers';
    status.classList.remove('brain-boss-unlocked');
  }
 }
-window.getArcadeProgress=()=>({coins,xp,streak,correctAnswers});
+window.getArcadeProgress=()=>({coins,xp,streak,correctAnswers,starterAwardClaimed,brainBossAwardClaimed});
 window.setArcadeProgress=(p)=>{
  coins=Number.isSafeInteger(p.coins)&&p.coins>=0?p.coins:0;
  xp=Number.isSafeInteger(p.xp)&&p.xp>=0?p.xp:0;
  streak=Number.isSafeInteger(p.streak)&&p.streak>=0?p.streak:0;
  correctAnswers=Number.isSafeInteger(p.correctAnswers)&&p.correctAnswers>=0?p.correctAnswers:0;
+ starterAwardClaimed=p.starterAwardClaimed===true;
+ brainBossAwardClaimed=p.brainBossAwardClaimed===true;
+ awardAchievementRewards();
  update();
 };
 function startSubject(s){selectedGrade=document.getElementById('gradeSelect').value.trim();if(!selectedGrade){document.getElementById('gradeFeedback').textContent='👆 Choose your grade before picking a subject!';return}document.getElementById('gradeFeedback').textContent='';current=questionsForGrade(s,selectedGrade);index=0;document.getElementById('home').classList.add('hidden');document.getElementById('quiz').classList.remove('hidden');document.getElementById('subjectTitle').textContent=s;document.getElementById('quizGrade').textContent='🎓 '+selectedGrade+' • '+gradeTier(selectedGrade).toUpperCase()+' LEVEL';showQuestion()}
 function showQuestion(){locked=false;let q=current[index];document.getElementById('progress').textContent=`QUESTION ${index+1} OF ${current.length}`;document.getElementById('question').textContent=q[0];let a=document.getElementById('answers');a.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.className='answer';b.textContent=v;b.onclick=()=>choose(i);a.appendChild(b)});document.getElementById('feedback').textContent='';document.getElementById('feedback').className='feedback';document.getElementById('next').classList.add('hidden')}
-function choose(i){if(locked)return;locked=true;let q=current[index],fb=document.getElementById('feedback');[...document.querySelectorAll('.answer')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#a6ff5b';if(j===i&&i!==q[2])b.style.borderColor='#ff8585'});if(i===q[2]){coins+=10;xp+=10;streak++;correctAnswers++;fb.textContent='✅ Correct! +10 coins and +10 XP. '+q[3];fb.classList.add('good')}else{streak=0;fb.textContent='❌ Not quite. '+q[3];fb.classList.add('bad')}update();document.getElementById('next').textContent=index===current.length-1?'Finish round →':'Next question →';document.getElementById('next').classList.remove('hidden')}
+function choose(i){if(locked)return;locked=true;let q=current[index],fb=document.getElementById('feedback');[...document.querySelectorAll('.answer')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.style.borderColor='#a6ff5b';if(j===i&&i!==q[2])b.style.borderColor='#ff8585'});if(i===q[2]){coins+=10;xp+=10;streak++;correctAnswers++;const rewards=awardAchievementRewards();fb.textContent='✅ Correct! +10 coins and +10 XP. '+q[3]+(rewards.length?' 🎁 '+rewards.join(' '):'');fb.classList.add('good')}else{streak=0;fb.textContent='❌ Not quite. '+q[3];fb.classList.add('bad')}update();document.getElementById('next').textContent=index===current.length-1?'Finish round →':'Next question →';document.getElementById('next').classList.remove('hidden')}
 function nextQuestion(){index++;if(index>=current.length){goHome();document.getElementById('arcadeFeedback').textContent='🎉 Round complete! Choose another subject and keep earning XP.'}else showQuestion()}
 function goHome(){document.getElementById('quiz').classList.add('hidden');document.getElementById('home').classList.remove('hidden')}
 function playTreasure(){let f=document.getElementById('arcadeFeedback');if(coins<10){f.textContent='You need 10 coins to play Treasure Pick. Answer a few questions first!';return}coins-=10;let roll=Math.random()*100;let prize=roll<1?100:roll<7?50:roll<20?25:roll<45?10:5;coins+=prize;update();let message=prize===100?'🌟 JACKPOT!':prize===50?'🏆 Super rare treasure!':prize===25?'💎 Rare treasure!':prize===10?'✨ Nice find!':'🪙 You found a little treasure!';f.textContent=message+' You won '+prize+' coins!';}
@@ -397,6 +414,8 @@ async function savePlayerProgressNow() {
       xp: Math.max(0, Math.floor(progress.xp)),
       streak: Math.max(0, Math.floor(progress.streak)),
       correctAnswers: Math.max(0, Math.floor(progress.correctAnswers)),
+      starterAwardClaimed: progress.starterAwardClaimed===true,
+      brainBossAwardClaimed: progress.brainBossAwardClaimed===true,
       updatedAt: serverTimestamp()
     }, { merge: true });
     authMessage.textContent = "✅ Progress saved to your Google account!";
@@ -436,7 +455,9 @@ onAuthStateChanged(auth, async (user) => {
           coins: saved.coins,
           xp: saved.xp,
           streak: saved.streak,
-          correctAnswers: saved.correctAnswers
+          correctAnswers: saved.correctAnswers,
+          starterAwardClaimed: saved.starterAwardClaimed,
+          brainBossAwardClaimed: saved.brainBossAwardClaimed
         });
       } else {
         const startingProgress = window.getArcadeProgress();
@@ -445,12 +466,15 @@ onAuthStateChanged(auth, async (user) => {
           xp: Math.max(0, Math.floor(startingProgress.xp)),
           streak: Math.max(0, Math.floor(startingProgress.streak)),
           correctAnswers: Math.max(0, Math.floor(startingProgress.correctAnswers)),
+          starterAwardClaimed: startingProgress.starterAwardClaimed===true,
+          brainBossAwardClaimed: startingProgress.brainBossAwardClaimed===true,
           updatedAt: serverTimestamp()
         });
       }
 
       profileReady = true;
       window.savePlayerProgress = queuePlayerProgressSave;
+      await savePlayerProgressNow();
       authMessage.textContent = "✅ Your progress is linked to this Google account and saves automatically!";
     } catch (error) {
       console.error("Progress load error:", error);
