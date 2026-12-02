@@ -13,6 +13,12 @@ h2{font-size:1.35rem;margin:18px 0 12px}.subjects{display:grid;grid-template-col
 .card{background:linear-gradient(145deg,#1a2350,#101632);border:1px solid #43539a;border-radius:20px;padding:22px;margin-top:18px;box-shadow:0 12px 35px #0004}.grade-picker{margin:8px 0 22px}.grade-picker label{display:block;margin-bottom:10px;font-size:1.1rem}.grade-picker select{width:100%;max-width:360px;background:#27346d;border:1px solid #596ab4;color:white;padding:12px;border-radius:10px;font-size:1rem}.grade-hint{color:var(--muted);margin:9px 0 0}.hidden{display:none}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.back{background:transparent;border:1px solid #6272b6;color:var(--white);border-radius:10px;padding:8px 12px;cursor:pointer}
 .question{font-size:clamp(1.3rem,4vw,2rem);font-weight:800;margin:22px 0}.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}.answer{background:#27346d;border:1px solid #596ab4;color:white;padding:14px;border-radius:12px;font-size:1rem;font-weight:800;cursor:pointer}.answer:hover{border-color:var(--cyan)}.answer:disabled{opacity:.7;cursor:default}.feedback{min-height:32px;margin-top:14px;font-weight:800}.good{color:var(--lime)}.bad{color:#ff8585}.next{background:linear-gradient(90deg,#00cde8,#6e72ff);border:0;color:#06102c;font-weight:900;padding:12px 18px;border-radius:12px;cursor:pointer;margin-top:8px}.mini{display:flex;gap:10px;flex-wrap:wrap}.mini button{background:#3b286e;border:1px solid #a66dff;color:white;padding:12px 15px;border-radius:12px;cursor:pointer;font-weight:800}
 footer{text-align:center;color:#8793c8;font-size:.85rem;margin-top:28px}
+.auth-panel{text-align:center;margin-top:0}
+.auth-panel h2{margin:0 0 8px}
+.auth-panel p{margin:8px 0}
+.auth-note{color:var(--muted);font-size:.85rem}
+.auth-panel button:disabled{opacity:.65;cursor:wait}
+
 
 .game-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
 .game-card{background:#202a5b;border:1px solid #596ab4;border-radius:15px;padding:15px}
@@ -33,6 +39,19 @@ footer{text-align:center;color:#8793c8;font-size:.85rem;margin-top:28px}
 <header><h1>ED <span>ARCADE</span> LIVE</h1><div class="tag">THE LIVE LEARNING GAME</div></header>
 <main class="wrap">
 <div class="stats"><div class="pill">🪙 Coins: <b id="coins">0</b></div><div class="pill">⭐ XP: <b id="xp">0</b></div><div class="pill">🔥 Streak: <b id="streak">0</b></div></div>
+<section class="card auth-panel" id="authPanel" aria-label="Player sign in">
+  <div id="signedOutView">
+    <h2>🔐 Player sign-in</h2>
+    <p>Sign in with Google to identify your player account.</p>
+    <button class="next" id="googleSignIn" type="button">Continue with Google</button>
+    <p class="auth-note">Please ask a parent or guardian before signing in. Quiz coins and progress are not saved to your account yet.</p>
+  </div>
+  <div id="signedInView" class="hidden">
+    <h2>👋 Welcome, <span id="playerName">player</span>!</h2>
+    <button class="back" id="googleSignOut" type="button">Sign out</button>
+  </div>
+  <div class="feedback" id="authMessage" aria-live="polite"></div>
+</section>
 <section id="home">
 <div class="card grade-picker"><label for="gradeSelect"><strong>🎓 First, choose your grade</strong></label><select id="gradeSelect" aria-label="Choose your grade"><option value="">Select your grade...</option><option>Kindergarten</option><option>Grade 1</option><option>Grade 2</option><option>Grade 3</option><option>Grade 4</option><option>Grade 5</option><option>Grade 6</option><option>Grade 7</option><option>Grade 8</option><option>Grade 9</option><option>Grade 10</option><option>Grade 11</option><option>Grade 12</option></select><p class="grade-hint">Your selected grade will appear with your subject.</p><div class="feedback" id="gradeFeedback" aria-live="polite"></div></div>
 <h2>Choose your subject</h2>
@@ -224,5 +243,81 @@ function initQuickTap(){let s=document.getElementById('gameStage');gameState={ta
 function quickTap(){if(gameState.done)return;gameState.taps++;let c=document.getElementById('tapCount');if(c)c.textContent='Taps: '+gameState.taps}
 function playRiddle(){let f=document.getElementById('arcadeFeedback');f.textContent='🧠 Brain teaser: What has keys but cannot open locks? A piano!'}
 update();
+</script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA5nCGyO-vk08KPyvkdNLV-u5pQpN2Rbco",
+  authDomain: "ed-arcade-live-bccdd.firebaseapp.com",
+  projectId: "ed-arcade-live-bccdd",
+  storageBucket: "ed-arcade-live-bccdd.firebasestorage.app",
+  messagingSenderId: "851881912562",
+  appId: "1:851881912562:web:219d94cae9d1ddeb46486b"
+};
+
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const googleProvider = new GoogleAuthProvider();
+googleProvider.setCustomParameters({ prompt: "select_account" });
+
+const signedOutView = document.getElementById("signedOutView");
+const signedInView = document.getElementById("signedInView");
+const signInButton = document.getElementById("googleSignIn");
+const signOutButton = document.getElementById("googleSignOut");
+const playerName = document.getElementById("playerName");
+const authMessage = document.getElementById("authMessage");
+
+signInButton.addEventListener("click", async () => {
+  signInButton.disabled = true;
+  authMessage.textContent = "Opening Google sign-in...";
+  try {
+    await signInWithPopup(auth, googleProvider);
+  } catch (error) {
+    console.error("Google sign-in error:", error);
+    if (error.code === "auth/popup-closed-by-user") {
+      authMessage.textContent = "The sign-in window was closed. You can try again.";
+    } else if (error.code === "auth/popup-blocked") {
+      authMessage.textContent = "The browser blocked the pop-up. Allow pop-ups for this site, then try again.";
+    } else {
+      authMessage.textContent = "Sign-in could not be completed. Ask an adult to check the Firebase settings.";
+    }
+  } finally {
+    signInButton.disabled = false;
+  }
+});
+
+signOutButton.addEventListener("click", async () => {
+  signOutButton.disabled = true;
+  try {
+    await signOut(auth);
+    authMessage.textContent = "You have signed out.";
+  } catch (error) {
+    console.error("Google sign-out error:", error);
+    authMessage.textContent = "Sign-out could not be completed. Please try again.";
+  } finally {
+    signOutButton.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, (user) => {
+  if (user) {
+    signedOutView.classList.add("hidden");
+    signedInView.classList.remove("hidden");
+    playerName.textContent = user.displayName || "player";
+    authMessage.textContent = "You're signed in. Quiz coins and progress are not saved to your account yet.";
+  } else {
+    signedOutView.classList.remove("hidden");
+    signedInView.classList.add("hidden");
+    playerName.textContent = "player";
+  }
+});
 </script>
 </body></html>
